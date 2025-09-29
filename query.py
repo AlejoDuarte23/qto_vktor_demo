@@ -9,7 +9,7 @@ def get_quantity_takeoff(access_token: str, project_id: str, model_urn: str, fil
     headers = {
         'Authorization': f'Bearer {access_token}',
         'Content-Type': 'application/json',
-        'Region': 'US' 
+        'Region': 'US'  # US is the default region, but you can change it to EMEA or AUS
     }
     
     # Find the target model's elementGroupId using its URN
@@ -40,6 +40,8 @@ def get_quantity_takeoff(access_token: str, project_id: str, model_urn: str, fil
             if proj_res.status_code == 200:
                 proj_data = proj_res.json()
                 if 'data' in proj_data:
+                    if len(proj_data["data"]["hubs"]["results"]) == 0:
+                        raise RuntimeError("No hubs found. Please check if the ACC API is enabled, and the region in line `12`is set to your ACC region.")
                     for hub in proj_data['data']['hubs']['results']:
                         for project in hub['projects']['results']:
                             alt_ids = project.get('alternativeIdentifiers', {})
